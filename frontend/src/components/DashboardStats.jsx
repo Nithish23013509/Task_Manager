@@ -143,36 +143,43 @@ export default function DashboardStats({ columns, tasksByColumn }) {
           </h3>
         </div>
 
-        <ResponsiveContainer width="100%" height={280}>
-
-          <PieChart>
-
-            <Pie
-              data={data}
-              dataKey="value"
-              outerRadius={95}
-              innerRadius={55}
-              paddingAngle={3}
-              strokeWidth={0}
-              animationBegin={300}
-              animationDuration={1200}
-            >
-
-              {data.map((entry, index) => (
-                <Cell
-                  key={index}
-                  fill={CHART_COLORS[index % CHART_COLORS.length]}
-                  style={{ filter: `drop-shadow(0 0 6px ${CHART_COLORS[index % CHART_COLORS.length]}40)` }}
-                />
-              ))}
-
-            </Pie>
-
-            <Tooltip content={<CustomTooltip />} />
-
-          </PieChart>
-
-        </ResponsiveContainer>
+        {data.length > 0 && total > 0 ? (
+          <ResponsiveContainer width="100%" height={280}>
+            <PieChart>
+              <Pie
+                data={data}
+                dataKey="value"
+                outerRadius={95}
+                innerRadius={55}
+                paddingAngle={3}
+                strokeWidth={0}
+                animationBegin={300}
+                animationDuration={1200}
+              >
+                {data.map((entry, index) => (
+                  <Cell
+                    key={index}
+                    fill={CHART_COLORS[index % CHART_COLORS.length]}
+                    style={{ filter: `drop-shadow(0 0 6px ${CHART_COLORS[index % CHART_COLORS.length]}40)` }}
+                  />
+                ))}
+              </Pie>
+              <Tooltip content={<CustomTooltip />} />
+            </PieChart>
+          </ResponsiveContainer>
+        ) : (
+          <div style={{ 
+            height: 280, 
+            display: "flex", 
+            alignItems: "center", 
+            justifyContent: "center", 
+            border: "1px dashed var(--border-default)", 
+            borderRadius: "var(--radius-md)", 
+            color: "var(--text-muted)" 
+          }}>
+            No task data available for this board.
+          </div>
+        )}
       </motion.div>
 
     </div>

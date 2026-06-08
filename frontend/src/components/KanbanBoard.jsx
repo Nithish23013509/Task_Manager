@@ -214,6 +214,11 @@ export default function KanbanBoard() {
             setSelectedBoardId(Number(e.target.value))
           }
         >
+          {boards.length === 0 && (
+            <option value="" disabled>
+              No boards available
+            </option>
+          )}
           {boards.map((board) => (
             <option
               key={board.id}
