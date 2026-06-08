@@ -7,6 +7,6 @@ import java.util.List;
 
 public interface TaskRepository extends MongoRepository<TaskItem, String> {
 
-    List<TaskItem> findAllByColumnId(String columnId);
+    List<TaskItem> findAllByColumnIdOrderByPositionAsc(String columnId);
 
 }

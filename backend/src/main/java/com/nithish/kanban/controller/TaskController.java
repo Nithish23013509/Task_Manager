@@ -49,6 +49,13 @@ public class TaskController {
         return taskService.moveTask(id, request, authentication.getName());
     }
 
+    @PutMapping("/columns/{columnId}/tasks/reorder")
+    public void reorderTasks(@PathVariable String columnId,
+                             @RequestBody List<String> taskIds,
+                             Authentication authentication) {
+        taskService.reorderTasks(columnId, taskIds, authentication.getName());
+    }
+
     @DeleteMapping("/tasks/{id}")
     public void deleteTask(@PathVariable String id,
                            Authentication authentication) {

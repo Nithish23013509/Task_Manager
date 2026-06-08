@@ -55,7 +55,7 @@ public class TaskService {
         if (!column.getBoard().getUser().getId().equals(user.getId())) {
             throw new ResourceNotFoundException("Column not found");
         }
-        return taskRepository.findAllByColumnId(columnId);
+        return taskRepository.findAllByColumnIdOrderByPositionAsc(columnId);
     }
 
     public TaskItem updateTask(String id, TaskRequest request, String email) {
@@ -103,8 +103,33 @@ public class TaskService {
 
         if (request.getTargetPosition() != null) {
             task.setPosition(request.getTargetPosition());
+
+            // If moved to the top (position 1 or 0 depending on frontend, usually 0 index or 1-based index)
+            // The frontend is sending 1-based positions or array indices. Let's cover 0 and 1.
+            if (request.getTargetPosition() <= 1) {
+                task.setPriority("High");
+            }
         }
 
         return taskRepository.save(task);
+    }
+
+    public void reorderTasks(String columnId, List<String> taskIds, String email) {
+        KanbanColumn column = columnRepository.findById(columnId)
+                .orElseThrow(() -> new ResourceNotFoundException("Column not found"));
+        AppUser user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (!column.getBoard().getUser().getId().equals(user.getId())) {
+            throw new ResourceNotFoundException("Column not found");
+        }
+
+        for (int i = 0; i < taskIds.size(); i++) {
+            String taskId = taskIds.get(i);
+            taskRepository.findById(taskId).ifPresent(task -> {
+                if (task.getColumn().getId().equals(columnId)) {
+                    task.setPosition(i + 1); // 1-based indexing for positions
+                    taskRepository.save(task);
+                }
+            });
+        }
     }
 }
