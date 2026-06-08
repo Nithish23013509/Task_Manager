@@ -5,7 +5,10 @@ import {
   closestCenter,
   useSensor,
   useSensors,
+  DragOverlay,
+  defaultDropAnimationSideEffects,
 } from "@dnd-kit/core";
+import { arrayMove } from "@dnd-kit/sortable";
 import { motion } from "framer-motion";
 import { Search, Filter, LayoutGrid } from "lucide-react";
 
@@ -55,6 +58,7 @@ export default function KanbanBoard() {
   const [createPrefTitle, setCreatePrefTitle] = useState("");
   const [createBoardModalOpen, setCreateBoardModalOpen] = useState(false);
   const [createColumnModalOpen, setCreateColumnModalOpen] = useState(false);
+  const [activeTask, setActiveTask] = useState(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -102,37 +106,98 @@ export default function KanbanBoard() {
     setTasksByColumn(map);
   }
 
-  const handleDragEnd = async ({ active, over }) => {
+  const findColumnOfTask = (taskId) => {
+    return Object.keys(tasksByColumn).find((colId) =>
+      tasksByColumn[colId]?.some((task) => task.id === taskId)
+    );
+  };
+
+  const handleDragStart = ({ active }) => {
+    const colId = findColumnOfTask(active.id);
+    if (colId) {
+      const task = tasksByColumn[colId].find(t => t.id === active.id);
+      setActiveTask(task);
+    }
+  };
+
+  const handleDragOver = ({ active, over }) => {
     if (!over) return;
+    const activeId = active.id;
+    const overId = over.id;
 
-    const taskId = Number(active.id);
-    const targetColumnId = Number(over.id);
+    if (activeId === overId) return;
 
-    let sourceColumnId = null;
+    const activeColId = findColumnOfTask(activeId);
+    const overColId = findColumnOfTask(overId) || overId; 
 
-    Object.keys(tasksByColumn).forEach((columnId) => {
-      const found = tasksByColumn[columnId]?.find(
-        (task) => task.id === taskId
-      );
-
-      if (found) {
-        sourceColumnId = Number(columnId);
-      }
-    });
-
-    if (
-      sourceColumnId === null ||
-      sourceColumnId === targetColumnId
-    ) {
+    if (!activeColId || !overColId || activeColId === overColId) {
       return;
     }
 
-    await api.put(`/tasks/${taskId}/move`, {
-      targetColumnId,
-      targetPosition: 1,
-    });
+    setTasksByColumn(prev => {
+      const activeItems = prev[activeColId] || [];
+      const overItems = prev[overColId] || [];
+      const activeIndex = activeItems.findIndex(t => t.id === activeId);
+      const overIndex = overItems.findIndex(t => t.id === overId);
 
-    await loadBoard(selectedBoardId);
+      let newIndex;
+      if (overId === overColId) {
+        newIndex = overItems.length;
+      } else {
+        newIndex = overIndex >= 0 ? overIndex : overItems.length;
+      }
+
+      return {
+        ...prev,
+        [activeColId]: activeItems.filter(item => item.id !== activeId),
+        [overColId]: [
+          ...overItems.slice(0, newIndex),
+          activeItems[activeIndex],
+          ...overItems.slice(newIndex)
+        ]
+      };
+    });
+  };
+
+  const handleDragEnd = async ({ active, over }) => {
+    setActiveTask(null);
+    if (!over) return;
+
+    const activeId = active.id;
+    const overId = over.id;
+
+    const activeColId = findColumnOfTask(activeId);
+    const overColId = findColumnOfTask(overId) || overId;
+
+    if (!activeColId || !overColId) return;
+
+    let finalArray = tasksByColumn[activeColId];
+    let finalIndex = finalArray.findIndex(t => t.id === activeId);
+
+    if (activeColId === overColId) {
+      const overIndex = finalArray.findIndex(t => t.id === overId);
+      if (finalIndex !== overIndex && overIndex !== -1) {
+        finalArray = arrayMove(finalArray, finalIndex, overIndex);
+        finalIndex = overIndex;
+        setTasksByColumn(prev => ({
+          ...prev,
+          [activeColId]: finalArray
+        }));
+      }
+    }
+
+    try {
+       await api.put(`/tasks/${activeId}/move`, {
+         targetColumnId: activeColId,
+         targetPosition: finalIndex + 1
+       });
+       
+       await api.put(`/columns/${activeColId}/tasks/reorder`, finalArray.map(t => t.id));
+       
+       await loadBoard(selectedBoardId);
+    } catch (err) {
+       console.error("Error moving task:", err);
+    }
   };
 
   
@@ -283,6 +348,8 @@ export default function KanbanBoard() {
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
         <motion.div
@@ -343,6 +410,18 @@ export default function KanbanBoard() {
           )}
 
         </motion.div>
+
+        <DragOverlay dropAnimation={{ sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: "0.4" } } }) }}>
+          {activeTask ? (
+            <TaskCard
+              task={activeTask}
+              onEdit={() => {}}
+              onDelete={() => {}}
+              onOpen={() => {}}
+            />
+          ) : null}
+        </DragOverlay>
+
       </DndContext>
 
       {editingTask && (

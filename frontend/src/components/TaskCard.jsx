@@ -1,4 +1,5 @@
-import { useDraggable } from "@dnd-kit/core";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { motion } from "framer-motion";
 import { GripVertical, Flag, Eye, Pencil, Trash2, CalendarDays } from "lucide-react";
 
@@ -10,16 +11,15 @@ function formatDate(dateStr) {
 }
 
 export default function TaskCard({ task, onEdit, onDelete, onOpen }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } =
-    useDraggable({
+  const { attributes, listeners, setNodeRef, transform, isDragging, transition } =
+    useSortable({
       id: task.id,
     });
 
   const style = {
-    transform: transform
-      ? `translate3d(${transform.x}px, ${transform.y}px, 0)`
-      : undefined,
-    opacity: isDragging ? 0.5 : 1,
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.4 : 1,
     zIndex: isDragging ? 100 : "auto",
   };
 

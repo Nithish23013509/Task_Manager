@@ -1,4 +1,5 @@
 import { useDroppable } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trash2, Plus } from "lucide-react";
 import TaskCard from "./TaskCard";
@@ -62,17 +63,22 @@ export default function Column({
       </div>
 
       <div className="task-list">
-        <AnimatePresence mode="popLayout">
-          {tasks.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              onEdit={onEditTask}
-              onDelete={onDeleteTask}
-              onOpen={onOpenTask}
-            />
-          ))}
-        </AnimatePresence>
+        <SortableContext
+          items={tasks.map((t) => t.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          <AnimatePresence mode="popLayout">
+            {tasks.map((task) => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onEdit={onEditTask}
+                onDelete={onDeleteTask}
+                onOpen={onOpenTask}
+              />
+            ))}
+          </AnimatePresence>
+        </SortableContext>
       </div>
     </motion.div>
   );
