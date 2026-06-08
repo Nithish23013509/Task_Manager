@@ -15,6 +15,8 @@ import DashboardStats from "./DashboardStats";
 import TaskModal from "./TaskModal";
 import CreateTaskModal from "./CreateTaskModal";
 import TaskDetailsModal from "./TaskDetailsModal";
+import CreateBoardModal from "./CreateBoardModal";
+import CreateColumnModal from "./CreateColumnModal";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -51,6 +53,8 @@ export default function KanbanBoard() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [createColumnId, setCreateColumnId] = useState(null);
   const [createPrefTitle, setCreatePrefTitle] = useState("");
+  const [createBoardModalOpen, setCreateBoardModalOpen] = useState(false);
+  const [createColumnModalOpen, setCreateColumnModalOpen] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -70,12 +74,14 @@ export default function KanbanBoard() {
     }
   }, [selectedBoardId]);
 
-  async function loadBoards() {
+  async function loadBoards(newBoardId = null) {
     const res = await api.get("/boards");
 
     setBoards(res.data);
 
-    if (res.data.length > 0) {
+    if (newBoardId) {
+      setSelectedBoardId(newBoardId);
+    } else if (res.data.length > 0 && !selectedBoardId) {
       setSelectedBoardId(res.data[0].id);
     }
   }
@@ -229,6 +235,14 @@ export default function KanbanBoard() {
           ))}
         </select>
 
+        <button 
+          className="btn btn-primary" 
+          onClick={() => setCreateBoardModalOpen(true)}
+          style={{ height: "48px" }}
+        >
+          + New Board
+        </button>
+
         <div className="search-box">
           <Search size={16} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
           <input
@@ -296,6 +310,38 @@ export default function KanbanBoard() {
             </motion.div>
           ))}
 
+          {selectedBoardId && (
+            <motion.div variants={itemVariants}>
+              <div 
+                onClick={() => setCreateColumnModalOpen(true)}
+                style={{ 
+                  height: "80px", 
+                  borderRadius: "var(--radius-lg)", 
+                  border: "2px dashed var(--border-default)", 
+                  display: "flex", 
+                  alignItems: "center", 
+                  justifyContent: "center", 
+                  cursor: "pointer",
+                  color: "var(--text-muted)",
+                  fontWeight: 600,
+                  transition: "all var(--transition-fast)"
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.borderColor = "var(--border-focus)";
+                  e.currentTarget.style.color = "var(--text-primary)";
+                  e.currentTarget.style.background = "rgba(99, 102, 241, 0.05)";
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.borderColor = "var(--border-default)";
+                  e.currentTarget.style.color = "var(--text-muted)";
+                  e.currentTarget.style.background = "transparent";
+                }}
+              >
+                + Add Column
+              </div>
+            </motion.div>
+          )}
+
         </motion.div>
       </DndContext>
 
@@ -329,6 +375,28 @@ export default function KanbanBoard() {
           onClose={() =>
             setViewTask(null)
           }
+        />
+      )}
+
+      {createBoardModalOpen && (
+        <CreateBoardModal
+          onClose={() => setCreateBoardModalOpen(false)}
+          onCreated={(newBoard) => {
+            setCreateBoardModalOpen(false);
+            loadBoards(newBoard.id);
+          }}
+        />
+      )}
+
+      {createColumnModalOpen && (
+        <CreateColumnModal
+          boardId={selectedBoardId}
+          position={columns.length + 1}
+          onClose={() => setCreateColumnModalOpen(false)}
+          onCreated={() => {
+            setCreateColumnModalOpen(false);
+            loadBoard(selectedBoardId);
+          }}
         />
       )}
 
