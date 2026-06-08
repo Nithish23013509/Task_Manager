@@ -13,7 +13,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/boards/{boardId}/columns")
 
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(originPatterns = "*")
 public class ColumnController {
 
     private final ColumnService columnService;

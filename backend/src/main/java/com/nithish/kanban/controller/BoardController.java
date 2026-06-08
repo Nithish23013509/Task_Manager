@@ -13,7 +13,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/boards")
 
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(originPatterns = "*")
 public class BoardController {
 
     private final BoardService boardService;
