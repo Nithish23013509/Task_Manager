@@ -1,9 +1,6 @@
-import React, { createContext, useContext, useState } from "react";
+import { useState } from "react";
+import { AuthContext } from "./useAuth";
 import api from "../api";
-
-const AuthContext = createContext();
-
-export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {

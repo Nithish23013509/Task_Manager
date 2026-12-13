@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440">
+<g stroke="#191933" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="#191933">
+<ellipse cx="277" cy="397" rx="181" ry="8" opacity=".13" stroke="none"/>
+<path fill="none" stroke-width="19" d="M237 265Q215 368 130 338M293 271Q317 334 395 344"/>
+<g fill="#ff8567">
+<path d="M151 331q-16-6-29-24l-39 3-1 83q29 5 40-36l21 3z"/>
+<path d="M374 352l10-32 27-4q21-46 47-27l-35 84z"/>
+</g>
+<path fill="white" d="M88 303l9 2-5 89-13-1 1-84zM451 285l10 5-34 87-12-5z"/>
+<path fill="none" d="M118 365l-10-4m14-5-10-5m294-25 10 6m-5-15 10 5"/>
+<path stroke-width="14" fill="none" d="M191 166Q110 160 103 244M357 168q62 53 94-32"/>
+<path fill="white" d="M119 238q-18-10-32 0-18 15-10 39 6 10 13 0 6 15 16 3 9 5 12-6l-1-12q22 11 11-11zM433 136q-19-29-9-32 6-3 13 7 0-37 10-37 8 0 6 24 13-37 22-26 5 4-7 35 18-19 23-11 6 9-28 47-21 4-30-7z"/>
+<path fill="none" d="M90 277v-10m16 13-2-13m333-156q29 3 13 17"/>
+<g transform="rotate(-10 271 185)">
+<rect x="178" y="75" width="205" height="221" rx="21"/>
+<rect x="166" y="65" width="205" height="221" rx="21" fill="#fffef8"/>
+<rect x="166" y="65" width="205" height="40" rx="18" fill="#5547ee"/>
+<path fill="#5547ee" d="M166 85v21h205V85" stroke="none"/>
+<path fill="none" d="M166 84v22h205V84"/>
+<path stroke="#fff" stroke-width="7" d="M187 86h.2m12 0h.2m12 0h.2"/>
+<ellipse cx="268" cy="144" rx="4" ry="12"/><ellipse cx="309" cy="144" rx="4" ry="12"/>
+<path fill="none" stroke-width="5" d="M261 163q24 35 53 1"/>
+<path stroke="#ff9278" stroke-width="9" d="M240 157h8m75 0h8"/>
+<g fill="#b8eec7"><rect x="193" y="195" width="26" height="26" rx="6"/><rect x="193" y="237" width="26" height="26" rx="6"/></g>
+<path fill="none" stroke-width="5" d="M201 205l7 7 17-20m-24 55 7 7 17-20"/>
+<path stroke-width="8" d="M241 209h94m-94 41h64"/>
+</g>
+<path fill="#ffda54" d="M108 62q5 34 33 38-30 4-33 36-4-31-32-36 27-4 32-38zM463 205q3 24 25 28-21 3-25 28-4-25-24-28 21-3 24-28z"/>
+<path fill="none" d="M359 40l10-21m5 32 25-16m-15 31 19-2M40 187h45m-30 18h20m102 104h-29m359-160 16-6m-23 20 20 4"/>
+</g></svg>

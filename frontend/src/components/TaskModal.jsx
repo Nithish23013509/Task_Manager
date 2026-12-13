@@ -1,142 +1,162 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { X, Save } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
+import Dialog from "./Dialog";
 import api from "../api";
 
 export default function TaskModal({
-  task,
-  onClose,
-  onSaved,
+  modal,
+  open,
+  columns,
+  tasks,
+  boardId,
+  refresh,
+  move,
 }) {
-  const [title, setTitle] = useState(task.title || "");
-  const [description, setDescription] = useState(
-    task.description || ""
-  );
-
-  const [priority, setPriority] = useState(
-    task.priority || "Medium"
-  );
-
-  const [dueDate, setDueDate] = useState(
-    task.dueDate || ""
-  );
-
-  const [isSaving, setIsSaving] = useState(false);
-
-  const saveTask = async () => {
-    try {
-      setIsSaving(true);
-      await api.put(`/tasks/${task.id}`, {
-        title,
-        description,
-        priority,
-        dueDate,
-        position: task.position || 1,
-      });
-
-      onSaved();
-      onClose();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  return (
-    <motion.div
-      className="modal-backdrop"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={onClose}
-    >
-      <motion.div
-        className="modal glass"
-        initial={{ opacity: 0, scale: 0.88, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.34, 1.56, 0.64, 1] }}
-        onClick={(e) => e.stopPropagation()}
-      >
-
-        <div className="modal-header">
-          <h2>Edit Task</h2>
-          <motion.button
-            className="icon-close"
-            onClick={onClose}
-            whileHover={{ scale: 1.1, rotate: 90 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            <X size={18} />
-          </motion.button>
+  const { type, task, column } = modal;
+  const close = () => open(null);
+  const id = column?.id;
+  const base = "/boards/" + boardId + "/columns";
+  if (type === "view")
+    return (
+      <Dialog title={task.title} close={close}>
+        <p className="description">{task.description || "No description"}</p>
+        <div className="row">
+          <strong>{task.priority || "Medium"} priority</strong>
+          {task.dueDate ? "Due " + task.dueDate : "No due date"}
         </div>
-
-        <div className="modal-body">
-          <input
-            id="edit-task-title"
-            value={title}
-            onChange={(e) =>
-              setTitle(e.target.value)
-            }
-            placeholder="Task title"
-          />
-
-          <textarea
-            id="edit-task-description"
-            rows="5"
-            value={description}
-            onChange={(e) =>
-              setDescription(e.target.value)
-            }
-            placeholder="Description"
-          />
-
+        <label>
+          Move to column
           <select
-            id="edit-task-priority"
-            value={priority}
-            onChange={(e) =>
-              setPriority(e.target.value)
-            }
+            value={id}
+            onChange={(e) => {
+              move(task, id, e.target.value);
+              close();
+            }}
           >
-            <option>High</option>
-            <option>Medium</option>
-            <option>Low</option>
+            {columns.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </select>
-
+        </label>
+        <footer>
+          <button
+            type="button"
+            className="remove"
+            onClick={() => open({ ...modal, type: "delete" })}
+          >
+            <Trash2 />
+            Delete
+          </button>
+          <button
+            className="primary"
+            type="button"
+            onClick={() => open({ ...modal, type: "edit" })}
+          >
+            <Pencil />
+            Edit task
+          </button>
+        </footer>
+      </Dialog>
+    );
+  if (type === "delete")
+    return (
+      <Dialog
+        danger
+        title={task ? "Delete task?" : "Delete column?"}
+        action="Delete"
+        close={close}
+        save={async () => {
+          await api.delete(task ? "/tasks/" + task.id : base + "/" + id);
+          refresh();
+        }}
+      >
+        <p>
+          “{task ? task.title : column.name}” will be permanently deleted.
+          {!task && tasks[id].length > 0
+            ? " This column contains " + tasks[id].length + " task(s)."
+            : ""}
+        </p>
+      </Dialog>
+    );
+  if (type === "column")
+    return (
+      <Dialog
+        title="New column"
+        action="Add column"
+        close={close}
+        save={async ({ name }) => {
+          await api.post(base, {
+            name: name.trim(),
+            position: Math.max(0, ...columns.map((c) => c.position || 0)) + 1,
+          });
+          refresh();
+        }}
+      >
+        <label>
+          Column name
           <input
-            id="edit-task-duedate"
-            type="date"
-            value={dueDate}
-            onChange={(e) =>
-              setDueDate(e.target.value)
-            }
+            required
+            pattern=".*\S.*"
+            name="name"
+            placeholder="e.g. In review"
           />
-        </div>
-
-        <div className="modal-actions">
-          <motion.button
-            className="btn btn-secondary"
-            onClick={onClose}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            Cancel
-          </motion.button>
-
-          <motion.button
-            className="btn btn-primary"
-            onClick={saveTask}
-            disabled={isSaving}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            style={{ opacity: isSaving ? 0.7 : 1 }}
-          >
-            <Save size={15} />
-            {isSaving ? "Saving..." : "Save Changes"}
-          </motion.button>
-        </div>
-
-      </motion.div>
-    </motion.div>
+        </label>
+      </Dialog>
+    );
+  return (
+    <Dialog
+      title={task ? "Edit task" : "New task"}
+      action={task ? "Save changes" : "Create task"}
+      close={close}
+      save={async ({ title, description, priority, dueDate }) => {
+        const body = {
+          title: title.trim(),
+          description,
+          priority,
+          dueDate: dueDate || null,
+          position:
+            task?.position ??
+            Math.max(0, ...tasks[id].map((t) => t.position || 0)) + 1,
+        };
+        if (task) await api.put("/tasks/" + task.id, body);
+        else await api.post("/columns/" + id + "/tasks", body);
+        refresh();
+      }}
+    >
+      <label>
+        Task title
+        <input
+          name="title"
+          defaultValue={task?.title}
+          required
+          pattern=".*\S.*"
+          placeholder="What needs to be done?"
+        />
+      </label>
+      <label>
+        Description
+        <textarea
+          name="description"
+          rows="4"
+          defaultValue={task?.description}
+          placeholder="Add details…"
+        />
+      </label>
+      <div className="pair">
+        <label>
+          Priority
+          <select name="priority" defaultValue={task?.priority || "Medium"}>
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+          </select>
+        </label>
+        <label>
+          Due date
+          <input type="date" name="dueDate" defaultValue={task?.dueDate} />
+        </label>
+      </div>
+    </Dialog>
   );
 }

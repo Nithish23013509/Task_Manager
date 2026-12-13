@@ -1,76 +1,120 @@
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useState, useEffect } from "react";
+import { ChevronDown, LogOut, Plus, PanelsTopLeft } from "lucide-react";
+import { useAuth } from "../context/useAuth";
+import Brand from "../components/Brand";
 import KanbanBoard from "../components/KanbanBoard";
-import { LogOut, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
+import Dialog from "../components/Dialog";
+import api from "../api";
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
-
+  const [boards, setBoards] = useState(null);
+  const [selected, select] = useState("");
+  const [creating, create] = useState(false);
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    if (failed) return;
+    const controller = new AbortController();
+    api
+      .get("/boards", { signal: controller.signal })
+      .then(({ data }) => {
+        setBoards(data);
+        select(data[0]?.id);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) fail(true);
+      });
+    return () => controller.abort();
+  }, [failed]);
+  const board = boards?.find((b) => b.id === selected);
+  const add = (
+    <button className="secondary" onClick={() => create(true)}>
+      <Plus />
+      New board
+    </button>
+  );
   return (
-    <div className="app-shell">
-      {/* Floating particles */}
-      <div className="particles">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="particle" />
-        ))}
-      </div>
-
-      <motion.header
-        className="topbar glass"
-        initial={{ y: -30, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
-      >
-        <div className="brand">
-          <motion.div
-            className="brand-icon"
-            whileHover={{ rotate: 15, scale: 1.1 }}
-            transition={{ type: "spring", stiffness: 300 }}
+    <>
+      <header>
+        <Brand />
+        <div className="account">
+          <b title={user.email}>
+            {(user.name || user.email).slice(0, 1).toUpperCase()}
+          </b>
+          <span>{user.email}</span>
+          <button
+            title="Sign out"
+            aria-label="Sign out"
+            className="icon"
+            onClick={logout}
           >
-            <Sparkles size={20} />
-          </motion.div>
-          <div>
-            <h1>Kanban Task Manager</h1>
-            <p>Plan, move, and finish work faster.</p>
-          </div>
+            <LogOut />
+          </button>
         </div>
-
-        <div className="topbar-right">
-          <motion.span
-            className="user-chip"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3, duration: 0.5 }}
-          >
-            {user?.email}
-          </motion.span>
-          <motion.button
-            className="btn btn-danger"
-            whileHover={{ scale: 1.05, y: -1 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleLogout}
-          >
-            <LogOut size={16} />
-            Logout
-          </motion.button>
-        </div>
-      </motion.header>
-
-      <motion.main
-        className="page-content"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-      >
-        <KanbanBoard />
-      </motion.main>
-    </div>
+      </header>
+      <main className="workspace">
+        {failed ? (
+          <section className="empty" role="alert">
+            Couldn’t load your boards.
+            <button onClick={() => fail(false)}>Retry</button>
+          </section>
+        ) : !boards ? (
+          <p role="status">Loading boards…</p>
+        ) : !board ? (
+          <section className="empty">
+            <img src="/stride.svg" alt="" />
+            <h1>Create your first board</h1>
+            <p>Use a board to organize tasks for a project.</p>
+            {add}
+          </section>
+        ) : (
+          <>
+            <div className="titlebar">
+              <div className="picker">
+                <PanelsTopLeft />
+                <h1>{board.name}</h1>
+                <ChevronDown />
+                <select
+                  id="board-selector"
+                  aria-label="Switch board"
+                  value={selected}
+                  onChange={(e) => select(e.target.value)}
+                >
+                  {boards.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {add}
+            </div>
+            <KanbanBoard key={selected} boardId={selected} />
+          </>
+        )}
+      </main>
+      {creating && (
+        <Dialog
+          title="New board"
+          action="Create board"
+          close={() => create(false)}
+          save={async ({ name }) => {
+            const { data } = await api.post("/boards", { name: name.trim() });
+            setBoards([...boards, data]);
+            select(data.id);
+          }}
+        >
+          <label>
+            Board name
+            <input
+              required
+              pattern=".*\S.*"
+              name="name"
+              placeholder="e.g. Website redesign"
+            />
+          </label>
+        </Dialog>
+      )}
+    </>
   );
 }
