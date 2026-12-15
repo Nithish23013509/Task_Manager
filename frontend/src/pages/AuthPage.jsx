@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import Brand from "../components/Brand";
+import ThemeToggle from "../components/ThemeToggle";
 
 export default function AuthPage({ signup = false }) {
   const { login, register } = useAuth();
@@ -42,7 +43,10 @@ export default function AuthPage({ signup = false }) {
   return (
     <main className="auth">
       <section className="signin">
-        <Brand />
+        <div className="signin-top">
+          <Brand />
+          <ThemeToggle />
+        </div>
         <form onSubmit={submit}>
           <h1>{signup ? "Create your account" : "Welcome back"}</h1>
           <p>

@@ -10,6 +10,22 @@
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" />
     <title>Kanban · Task Manager</title>
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("theme");
+          const theme =
+            saved === "dark" || saved === "light"
+              ? saved
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = theme;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = theme === "dark" ? "#0d0e17" : "#ffffff";
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

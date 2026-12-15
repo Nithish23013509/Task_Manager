@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ChevronDown, LogOut, Plus, PanelsTopLeft } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import Brand from "../components/Brand";
+import ThemeToggle from "../components/ThemeToggle";
 import KanbanBoard from "../components/KanbanBoard";
 import Dialog from "../components/Dialog";
 import api from "../api";
@@ -38,6 +39,7 @@ export default function DashboardPage() {
       <header>
         <Brand />
         <div className="account">
+          <ThemeToggle />
           <b title={user.email}>
             {(user.name || user.email).slice(0, 1).toUpperCase()}
           </b>
