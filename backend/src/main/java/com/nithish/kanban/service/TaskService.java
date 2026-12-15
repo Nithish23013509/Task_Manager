@@ -124,9 +124,10 @@ public class TaskService {
 
         for (int i = 0; i < taskIds.size(); i++) {
             String taskId = taskIds.get(i);
+            int position = i + 1; // 1-based indexing for positions
             taskRepository.findById(taskId).ifPresent(task -> {
                 if (task.getColumn().getId().equals(columnId)) {
-                    task.setPosition(i + 1); // 1-based indexing for positions
+                    task.setPosition(position);
                     taskRepository.save(task);
                 }
             });
